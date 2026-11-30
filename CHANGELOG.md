@@ -1,3 +1,16 @@
+## v0.5.0-beta.2 — Beta 1 Hotfix 1
+
+- Fix incorrect installed version reporting.
+- Compile the release version directly from the CI release tag.
+- Verify compiled release identity during Linux and Windows builds.
+
+## v0.5.0-beta.1
+
+- First public beta release for CachyOS, Ubuntu and Windows x64.
+- Integrated GitHub version manager with verified updates.
+- Paired plugin and updater installation.
+- Public documentation and corresponding dependency sources.
+
 ## v0.5.0-alpha.3 (source candidate)
 
 - Main remote preview now shows the selected scene via WebSocket snapshots, requested every 500 ms when visible with one main request in flight; preserves mouse transform editing and numeric controls.

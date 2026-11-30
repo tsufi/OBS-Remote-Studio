@@ -7,7 +7,10 @@
 #include <sstream>
 #include <string>
 namespace remote_release {
-inline constexpr char installed_tag[] = "v0.5.0-alpha.4";
+#ifndef ORS_RELEASE_TAG
+#define ORS_RELEASE_TAG "v0.0.0-alpha.0"
+#endif
+inline constexpr char installed_tag[] = ORS_RELEASE_TAG;
 inline std::string platform(const std::string &kernel, const std::string &distro, const std::string &arch) {
     if (arch != "x86_64" && arch != "amd64") return {};
     if (kernel == "winnt") return "windows";

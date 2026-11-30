@@ -30,10 +30,13 @@ if (-not $env:OBS_CI_SDK_PREFIX) { throw 'Set OBS_CI_SDK_PREFIX to matching OBS 
 $build = Join-Path $Root 'ci-build'
 $stage = Join-Path ([IO.Path]::GetTempPath()) ('ors-stage-' + [guid]::NewGuid().ToString('N'))
 $generator = if ($env:OBS_CI_VS_GENERATOR) { $env:OBS_CI_VS_GENERATOR } else { 'Visual Studio 17 2022' }
-cmake -S $Root -B $build -G $generator -A x64 "-DCMAKE_PREFIX_PATH=$env:OBS_CI_SDK_PREFIX" -DORS_ENABLE_ZIP=OFF
+$releaseVersion = if ($Tag -eq 'manual-test') { 'v0.0.0-beta.1' } else { $Tag }
+cmake -S $Root -B $build -G $generator -A x64 "-DCMAKE_PREFIX_PATH=$env:OBS_CI_SDK_PREFIX" -DORS_ENABLE_ZIP=OFF "-DORS_RELEASE_TAG=$releaseVersion"
 if ($LASTEXITCODE -ne 0) { throw 'CMake configuration failed' }
 cmake --build $build --config Release --parallel 4
 if ($LASTEXITCODE -ne 0) { throw 'CMake build failed' }
+ctest --test-dir $build -C Release --output-on-failure --no-tests=error -R '^ors-build-version$'
+if ($LASTEXITCODE -ne 0) { throw 'Compiled release version mismatch' }
 $dll = Join-Path $build 'Release/obs-remote-studio.dll'
 if (-not (Test-Path -LiteralPath $dll)) { throw "Missing expected DLL: $dll" }
 New-Item -ItemType Directory -Path $stage | Out-Null

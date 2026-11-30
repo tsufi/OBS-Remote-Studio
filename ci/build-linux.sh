@@ -20,8 +20,14 @@ trap 'rm -rf -- "$work"' EXIT
 mkdir -p "$work/source"
 git archive "$commit" | tar -x -C "$work/source"
 
-cmake -S "$work/source" -B "$work/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DORS_ENABLE_ZIP=ON
+release_version="$RELEASE_TAG"
+if [[ "$RELEASE_TAG" == manual-test ]]; then
+    release_version="v0.0.0-beta.1"
+fi
+
+cmake -S "$work/source" -B "$work/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DORS_ENABLE_ZIP=ON "-DORS_RELEASE_TAG=$release_version"
 cmake --build "$work/build" --parallel 4
+ctest --test-dir "$work/build" --output-on-failure --no-tests=error -R '^ors-build-version$'
 
 "$work/build/updater/obs-remote-studio-updater" --archive-support
 "$work/build/updater/obs-remote-studio-updater" --paired-release-support

@@ -9,11 +9,33 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/cmake/common/bootstrap.cmake")
 else()
   project(obs-remote-studio VERSION 0.5.0 LANGUAGES CXX)
 endif()
+# Release identity supplied by CI.
+set(ORS_RELEASE_TAG "v0.0.0-alpha.0" CACHE STRING "Plugin release tag")
+
+if(NOT ORS_RELEASE_TAG MATCHES
+    [=[^v?[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$]=])
+    message(FATAL_ERROR "Invalid ORS_RELEASE_TAG: ${ORS_RELEASE_TAG}")
+endif()
+
+message(STATUS "OBS Remote Studio version: ${ORS_RELEASE_TAG}")
+
+add_library(ors-release-identity INTERFACE)
+target_compile_definitions(ors-release-identity INTERFACE
+    "ORS_RELEASE_TAG=\"${ORS_RELEASE_TAG}\"")
+
+enable_testing()
+add_executable(ors-build-version-test tests/release_build_version_test.cpp)
+target_compile_features(ors-build-version-test PRIVATE cxx_std_17)
+target_link_libraries(ors-build-version-test PRIVATE ors-release-identity)
+add_test(NAME ors-build-version
+    COMMAND ors-build-version-test "${ORS_RELEASE_TAG}")
+
 find_package(libobs CONFIG REQUIRED)
 find_package(obs-frontend-api CONFIG REQUIRED)
 find_package(Qt6 REQUIRED COMPONENTS Core Widgets Network)
 add_library(${PROJECT_NAME} MODULE src/plugin.cpp src/transform_math.hpp src/scene_follow.hpp src/preview_refresh.hpp src/reconnect_policy.hpp src/production.hpp src/production_alpha2.hpp src/release_version.hpp src/release_assets.hpp src/release_update.hpp)
 target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_17)
+target_link_libraries(${PROJECT_NAME} PRIVATE ors-release-identity)
 target_link_libraries(${PROJECT_NAME} PRIVATE OBS::libobs Qt6::Core Qt6::Widgets Qt6::Network)
 if(WIN32)
   target_link_libraries(${PROJECT_NAME} PRIVATE shell32)

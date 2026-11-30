@@ -9,7 +9,8 @@ Install the matching OBS and frontend API CMake development files, Qt6 developme
 From the source root:
 
 ```bash
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DORS_ENABLE_ZIP=ON
+# Replace the tag with the source release you are building.
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DORS_ENABLE_ZIP=ON -DORS_RELEASE_TAG=v0.5.0-beta.2
 cmake --build build --parallel 4
 ./build/updater/obs-remote-studio-updater --archive-support
 ./build/updater/obs-remote-studio-updater --paired-release-support
