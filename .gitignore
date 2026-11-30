@@ -1,0 +1,12 @@
+build*/
+.deps/
+.vs/
+*.so
+*.dll
+*.pdb
+CMakeUserPresets.json
+.env
+
+# Python cache
+__pycache__/
+*.pyc
